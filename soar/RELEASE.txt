@@ -1,0 +1,14 @@
+SOC Investigation Lab — Stage 8 Release v1
+
+Release: Stage8-SOC-Automation-v1
+Date: 2026-09-18
+Status: PRODUCTION_VALIDATED
+
+Components:
+- custom-soc-pipeline.py
+- custom-soc-correlator.py
+- custom-soc-triage.py
+- custom-soc-orchestrator.py
+- triage-policy.json
+
+Integrity: SHA256SUMS

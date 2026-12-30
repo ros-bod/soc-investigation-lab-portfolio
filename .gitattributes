@@ -1,0 +1,5 @@
+# Preserve original artifact bytes and SHA-256 integrity
+* -text
+
+# Binary evidence
+*.png binary

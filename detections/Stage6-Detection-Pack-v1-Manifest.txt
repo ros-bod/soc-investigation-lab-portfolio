@@ -1,0 +1,272 @@
+SOC Investigation Lab
+Stage 6 Detection Pack v1
+========================================
+
+STATUS
+------
+Pack status: Production-readiness validation
+Stage 6.7 tuning: CLOSED
+Stage 6.8 packaging: COMPLETE
+
+CANONICAL RULESET
+-----------------
+File: /root/stage6-backup/final/local_rules.xml.Stage6-Detection-Pack-v1
+SHA256: 63c0e2aa809d131cfa8d963264b7000b2364e205e5f14c668d5a33f5240ca4f1
+Custom Stage 6 rules: 14
+Wazuh total rules enabled after hygiene: 8466
+
+RULE INVENTORY
+--------------
+
+[SMB / Authentication]
+
+100100 | Level 3
+Windows detailed network share access detected (Event ID 5145)
+Parent: 60103
+Telemetry: Windows Security 5145
+MITRE in XML: not set
+
+100110 | Level 8
+Repeated Windows authentication failures: 3 failures within 60 seconds
+Parent correlation: 60122
+Frequency: 3
+Timeframe: 60
+Telemetry: Windows Security 4625
+MITRE in XML: not set
+
+100120 | Level 10
+Successful remote Windows logon after repeated authentication failures
+Base event: 92657
+Prior correlation: 100110
+Frequency: 2
+Timeframe: 120
+Telemetry: Windows Security 4624
+MITRE in XML: not set
+
+100122 | Level 12
+Detailed SMB access after successful logon following repeated authentication failures
+Base event: 100100
+Prior correlation: 100120
+Frequency: 2
+Timeframe: 120
+Telemetry: Windows Security 5145
+MITRE in XML: not set
+
+[PowerShell]
+
+100130 | Level 7
+PowerShell script combines DNS resolution and file-write activity
+Parent: 91802
+Telemetry: PowerShell Script Block Logging / Event ID 4104
+MITRE: T1059.001
+Tuning decision: RETAIN
+Reason: outer+nested ScriptBlocks are distinct forensic events, not transport duplicates
+
+100131 | Level 10
+PowerShell behavior followed by cmd.exe child process creation
+Base event: 67027
+Prior correlation: 100130
+Frequency: 2
+Timeframe: 60
+Telemetry: Security 4688 + PowerShell correlation
+MITRE: T1059.001, T1059.003
+
+[Scheduled Task / Persistence]
+
+100140 | Level 5
+Scheduled Task action/process launched (Event ID 129)
+Parent: 60009
+Telemetry: Microsoft-Windows-TaskScheduler/Operational
+MITRE: T1053.005
+Tuning status: parent signal retained
+
+100141 | Level 8
+Scheduled Task execution followed by PowerShell process creation
+Base event: 67027
+Prior correlation: 100140
+Frequency: 2
+Timeframe: 60
+Telemetry: TaskScheduler 129 + Security 4688
+MITRE: T1053.005, T1059.001
+
+100142 | Level 12
+Scheduled Task PowerShell process executed file-write payload
+Parent: 91802
+Prior correlation: 100141
+Frequency: 2
+Timeframe: 60
+Telemetry: TaskScheduler 129 + Security 4688 + PowerShell 4104
+MITRE: T1053.005, T1059.001
+
+[Noise Suppression]
+
+100143 | Level 0
+Microsoft Edge Update scheduled-task suppression
+Parent: 100140
+Validation: LIVE A/B VALIDATED
+
+100144 | Level 0
+Microsoft Defender maintenance scheduled-task suppression
+Parent: 100140
+Validation: regex corrected; natural-noise check clean
+
+100145 | Level 0
+Windows Update scheduled-task suppression
+Parent: 100140
+Validation: regex corrected; natural-noise check clean
+
+100146 | Level 0
+Update Orchestrator scheduled-task suppression
+Parent: 100140
+Validation: regex corrected; natural-noise check clean
+
+100147 | Level 0
+Windows Flighting OneSettings scheduled-task suppression
+Parent: 100140
+Validation: regex corrected; natural-noise check clean
+
+VALIDATED DETECTION CHAINS
+--------------------------
+
+Authentication / SMB:
+60122
+  -> 100110
+  -> 92657 + prior 100110
+  -> 100120
+  -> 100100 + prior 100120
+  -> 100122
+
+PowerShell:
+91802
+  -> 100130
+  -> 67027 + prior 100130
+  -> 100131
+
+Scheduled Task:
+60009
+  -> 100140
+       -> 100143-100147 benign Level-0 suppression
+       -> 67027 + prior 100140
+          -> 100141
+             -> 91802 + prior 100141
+                -> 100142
+
+REGRESSION TEST
+---------------
+
+A: Known benign
+MicrosoftEdgeUpdateTaskMachineUA
+Local Event 129 PID 11096: confirmed
+Analyst-visible rule 100140: absent
+Result: suppression successful
+
+B: Non-suppressed control
+STAGE6-TUNING-B -> C:\Windows\System32\whoami.exe
+Local Event 129 PID 6744: confirmed
+Rule 100140 Level 5: confirmed
+Result: detection signal preserved
+
+
+KNOWN LIMITATIONS / MONITOR ITEMS
+---------------------------------
+
+1. Rule 100130 can create multiple valid alerts for outer+nested PowerShell
+   ScriptBlocks. These are retained and should be grouped analyst-side by
+   agent/process/time proximity rather than suppressed.
+
+2. Microsoft\Windows\Flighting\FeatureConfig\ReconcileFeatures -> taskhostw.exe
+   was observed once after tuning. It remains monitor-only because one
+   observation is insufficient for allowlisting.
+
+3. Rules 100144-100147 have corrected decoded-field escaping and passed
+   post-fix natural-noise checks, but do not all have the same live A/B
+   validation depth as rule 100143.
+
+4. SMB/authentication custom rules currently have no explicit MITRE ATT&CK
+   mapping in XML. Mapping should be reviewed separately before adding it.
+
+5. Wazuh TaskScheduler decoded Event 129 fields were verified to contain
+   doubled literal backslashes. PCRE2 rules must account for this decoded
+   representation.
+
+ROLLBACK / INTEGRITY
+--------------------
+
+Pre-hygiene Stage 6.7 SHA256:
+ff5270d332328d33beda3d3bcdd6219f6cf47726e75903163b6168e0a06b9ad5
+
+Canonical cleaned Stage 6 Detection Pack v1 SHA256:
+63c0e2aa809d131cfa8d963264b7000b2364e205e5f14c668d5a33f5240ca4f1
+
+Rollback copies are stored under:
+/root/stage6-backup/
+
+FINAL STATUS
+------------
+
+Stage 6 Detection Pack v1 packaging: COMPLETE
+Custom Stage 6 rules: 14
+Wazuh total rules enabled: 8466
+Canonical ruleset integrity: VERIFIED
+Agent 002: Active
+Agent 002 synchronization: OK
+Core Wazuh services: Active
+
+MITRE ATT&CK / SEVERITY REVIEW
+------------------------------
+
+100100 | Level 3
+Decision: KEEP severity
+MITRE decision: no explicit mapping
+Reason: Event 5145 alone is contextual network-share access and does not
+necessarily represent SMB lateral movement or Remote Services abuse.
+
+100110 | Level 8
+Decision: KEEP severity
+MITRE candidate: T1110 - Brute Force
+Reason: repeated authentication failures within correlation window.
+
+100120 | Level 10
+Decision: KEEP severity
+MITRE candidate: T1078 - Valid Accounts
+Reason: successful authentication following repeated failures increases
+confidence of credential misuse.
+
+100122 | Level 12
+Decision: KEEP severity
+MITRE candidate: T1021.002 - SMB/Windows Admin Shares
+Reason: correlated SMB access following repeated failures and subsequent
+successful authentication represents the highest-confidence SMB chain.
+
+Severity progression:
+100100 L3 -> 100110 L8 -> 100120 L10 -> 100122 L12
+
+Review status: APPROVED FOR MAPPING CHANGE
+XML modified: NO
+
+VERSION UPDATE — v1.1
+---------------------
+
+Change:
+Added MITRE ATT&CK mappings to SMB/authentication correlation rules.
+
+100110 -> T1110
+100120 -> T1078
+100122 -> T1021.002
+
+Severity levels changed: NO
+Detection logic changed: NO
+Correlation logic changed: NO
+
+Canonical v1.1 file:
+/root/stage6-backup/final/local_rules.xml.Stage6-Detection-Pack-v1.1
+
+Canonical v1.1 SHA256:
+cb042d72289d34f5db0410c9f8238163514d0b7c3756cbdc40a27beebe9378f5
+
+Deployment validation:
+Wazuh rules enabled: 8466
+Agent 002: Active
+Agent 002 synchronization: OK
+
+v1.1 status: CANONICAL

@@ -1,0 +1,17 @@
+{
+  "type": "indicator",
+  "spec_version": "2.1",
+  "id": "indicator--c71a7304-57ca-4624-9108-b8371a2f4da1",
+  "created": "2026-12-21T11:05:48.394Z",
+  "modified": "2026-12-21T11:05:48.394Z",
+  "name": "SOC LAB - Test IP Indicator",
+  "description": "Synthetic indicator for training only",
+  "indicator_types": [
+    "unknown"
+  ],
+  "pattern": "[ipv4-addr:value = '192.0.2.55']",
+  "pattern_type": "stix",
+  "valid_from": "2026-12-21T11:05:48.394Z",
+  "valid_until": "2026-12-28T11:05:48.394Z",
+  "confidence": 80
+}

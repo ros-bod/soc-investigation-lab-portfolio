@@ -1,0 +1,57 @@
+{
+    "type": "bundle",
+    "id": "bundle--44be9e50-3ce1-4c34-a9db-477433e954be",
+    "objects": [
+        {
+  "type": "indicator",
+  "spec_version": "2.1",
+  "id": "indicator--c71a7304-57ca-4624-9108-b8371a2f4da1",
+  "created": "2026-12-21T11:05:48.394Z",
+  "modified": "2026-12-21T11:05:48.394Z",
+  "name": "SOC LAB - Test IP Indicator",
+  "description": "Synthetic indicator for training only",
+  "indicator_types": [
+    "unknown"
+  ],
+  "pattern": "[ipv4-addr:value = '192.0.2.55']",
+  "pattern_type": "stix",
+  "valid_from": "2026-12-21T11:05:48.394Z",
+  "valid_until": "2026-12-28T11:05:48.394Z",
+  "confidence": 80
+},
+{
+  "type": "ipv4-addr",
+  "spec_version": "2.1",
+  "id": "ipv4-addr--472f40f5-a0af-4d3c-a520-bcb915e82d33",
+  "value": "192.0.2.55"
+},
+{
+  "type": "observed-data",
+  "spec_version": "2.1",
+  "id": "observed-data--63e47f1c-c3f3-4901-8c20-306ee20d15f4",
+  "created": "2026-12-21T11:10:19.349Z",
+  "modified": "2026-12-21T11:10:19.349Z",
+  "first_observed": "2026-12-21T11:10:19.349Z",
+  "last_observed": "2026-12-21T11:10:19.349Z",
+  "number_observed": 1,
+  "object_refs": [
+    "ipv4-addr--472f40f5-a0af-4d3c-a520-bcb915e82d33"
+  ]
+},
+{
+  "type": "sighting",
+  "spec_version": "2.1",
+  "id": "sighting--db3b4eb5-a01c-44a5-b698-7a3d0ba4bb4b",
+  "created": "2026-12-21T11:10:19.349Z",
+  "modified": "2026-12-21T11:10:19.349Z",
+  "description": "Synthetic SOC LAB observation",
+  "first_seen": "2026-12-21T11:10:19.349Z",
+  "last_seen": "2026-12-21T11:10:19.349Z",
+  "count": 1,
+  "sighting_of_ref": "indicator--c71a7304-57ca-4624-9108-b8371a2f4da1",
+  "observed_data_refs": [
+    "observed-data--63e47f1c-c3f3-4901-8c20-306ee20d15f4"
+  ]
+}
+    ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "observed-data",
+  "spec_version": "2.1",
+  "id": "observed-data--63e47f1c-c3f3-4901-8c20-306ee20d15f4",
+  "created": "2026-12-21T11:10:19.349Z",
+  "modified": "2026-12-21T11:10:19.349Z",
+  "first_observed": "2026-12-21T11:10:19.349Z",
+  "last_observed": "2026-12-21T11:10:19.349Z",
+  "number_observed": 1,
+  "object_refs": [
+    "ipv4-addr--472f40f5-a0af-4d3c-a520-bcb915e82d33"
+  ]
+}

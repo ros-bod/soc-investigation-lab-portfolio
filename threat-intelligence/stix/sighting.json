@@ -1,0 +1,15 @@
+{
+  "type": "sighting",
+  "spec_version": "2.1",
+  "id": "sighting--db3b4eb5-a01c-44a5-b698-7a3d0ba4bb4b",
+  "created": "2026-12-21T11:10:19.349Z",
+  "modified": "2026-12-21T11:10:19.349Z",
+  "description": "Synthetic SOC LAB observation",
+  "first_seen": "2026-12-21T11:10:19.349Z",
+  "last_seen": "2026-12-21T11:10:19.349Z",
+  "count": 1,
+  "sighting_of_ref": "indicator--c71a7304-57ca-4624-9108-b8371a2f4da1",
+  "observed_data_refs": [
+    "observed-data--63e47f1c-c3f3-4901-8c20-306ee20d15f4"
+  ]
+}

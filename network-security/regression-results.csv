@@ -1,0 +1,6 @@
+Metric,SID,Before,After,Delta
+Total alerts,,58784,58790,6
+TCP invalid checksum,2200074,52641,52641,0
+UDP invalid checksum,2200075,4183,4183,0
+Custom SYN burst detection,9000102,17,18,1
+Custom test drop signature,9000103,74,79,5

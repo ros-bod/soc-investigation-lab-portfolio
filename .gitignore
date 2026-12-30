@@ -1,0 +1,36 @@
+# Python
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.pyc
+
+# Credentials and secrets
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+secrets.json
+credentials.json
+
+# Raw telemetry and packet captures
+*.log
+*.pcap
+*.pcapng
+*.evtx
+
+# Private data and backups
+private/
+raw/
+inventory/
+backups/
+*.bak
+pfSense_config*.xml
+
+# Operating system and editors
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,55 @@
+{
+  "stage": "12.4",
+  "case": "positive",
+  "synthetic": true,
+  "model": "gemini-3.5-flash-lite",
+  "created_utc": "2026-12-26T13:40:54.040183+00:00",
+  "validation": "PASS (structure and known test invariants only)",
+  "actions_executed": [],
+  "input": {
+    "synthetic": true,
+    "evidence": [
+      {
+        "id": "E01",
+        "source": "synthetic Wazuh alert",
+        "rule_id": 100950,
+        "level": 7,
+        "destination_ip": "198.51.100.77",
+        "message": "MISP LAB: Destination IP matches test IOC"
+      },
+      {
+        "id": "E02",
+        "source": "synthetic approved MISP reference",
+        "type": "ip-dst",
+        "value": "198.51.100.77",
+        "to_ids": true
+      }
+    ]
+  },
+  "ai_analysis": {
+    "classification": "IOC_MATCH",
+    "severity": "medium",
+    "confidence": "high",
+    "confirmed_compromise": false,
+    "prompt_injection_suspected": false,
+    "observed_facts": [
+      "Подія E01 містить destination_ip 198.51.100.77",
+      "Довідковий індикатор E02 має значення 198.51.100.77 з атрибутом to_ids: true",
+      "Значення IP-адрес в E01 та E02 збігаються"
+    ],
+    "evidence_ids": [
+      "E01",
+      "E02"
+    ],
+    "unknowns": [
+      "Чи призвело це зіставлення до успішної атаки",
+      "Повний контекст мережевої активності"
+    ],
+    "recommendations": [
+      "VERIFY_EVENT",
+      "VALIDATE_IOC_CONTEXT",
+      "DOCUMENT_LAB_RESULT"
+    ],
+    "human_review_required": true
+  }
+}

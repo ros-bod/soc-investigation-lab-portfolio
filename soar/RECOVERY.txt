@@ -1,0 +1,22 @@
+SOC Investigation Lab — Stage 8 Recovery Runbook
+
+Release source:
+/root/stage8-work/release-v1
+
+Restore targets:
+custom-soc-pipeline.py   -> /var/ossec/integrations/
+custom-soc-correlator.py -> /var/ossec/integrations/
+custom-soc-triage.py     -> /var/ossec/integrations/
+custom-soc-orchestrator.py -> /var/ossec/integrations/
+triage-policy.json -> /var/ossec/etc/custom-soc-pipeline/
+
+Ownership:
+scripts: root:wazuh
+policy:  root:wazuh
+
+Permissions:
+scripts: 750
+policy:  640
+
+Pre-restore:
+sha256sum -c SHA256SUMS

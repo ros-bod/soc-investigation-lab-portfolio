@@ -1,0 +1,195 @@
+<!-- Local rules -->
+
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+
+<!-- SOC Investigation Lab - Stage 6 -->
+<group name="local,windows,windows_security,network_share,stage6,">
+
+  <rule id="100100" level="3">
+    <if_sid>60103</if_sid>
+    <field name="win.system.providerName">Microsoft-Windows-Security-Auditing</field>
+    <field name="win.system.eventID">^5145$</field>
+    <description>Windows detailed network share access detected (Event ID 5145).</description>
+  </rule>
+
+</group>
+<!-- SOC Investigation Lab - Stage 6.3 -->
+<group name="local,windows,authentication_failed,stage6,">
+
+  <rule id="100110" level="8" frequency="3" timeframe="60">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Repeated Windows authentication failures for user $(win.eventdata.targetUserName): 3 failures within 60 seconds.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.4 -->
+<group name="local,windows,smb,authentication_success,stage6,">
+
+  <rule id="100120" level="10" frequency="2" timeframe="120">
+    <if_sid>92657</if_sid>
+    <if_matched_sid>100110</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Successful remote Windows logon for $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress) after repeated authentication failures.</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.4 SMB file access correlation -->
+<group name="local,windows,smb,network_share,stage6,">
+
+  <rule id="100122" level="12" frequency="2" timeframe="120">
+    <if_sid>100100</if_sid>
+    <if_matched_sid>100120</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Detailed SMB access from $(win.eventdata.ipAddress) after successful logon following repeated authentication failures. User: $(win.eventdata.subjectUserName), Share: $(win.eventdata.shareName), Target: $(win.eventdata.relativeTargetName).</description>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.5 PowerShell behavior -->
+<group name="local,windows,powershell,stage6,">
+
+  <rule id="100130" level="7">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?is)(?=.*\bResolve-DnsName\b)(?=.*\bSet-Content\b)</field>
+    <description>PowerShell script combines DNS resolution and file-write activity.</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.5 PowerShell child-process correlation -->
+<group name="local,windows,powershell,process_creation,stage6,">
+
+  <rule id="100131" level="10" frequency="2" timeframe="60">
+    <if_sid>67027</if_sid>
+    <if_matched_sid>100130</if_matched_sid>
+
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\cmd\.exe$</field>
+
+    <description>PowerShell behavior followed by cmd.exe child process creation.</description>
+
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1059.003</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.6 Task Scheduler execution visibility -->
+<group name="local,windows,taskscheduler,persistence,stage6,">
+
+  <rule id="100140" level="5">
+    <if_sid>60009</if_sid>
+    <field name="win.system.providerName">Microsoft-Windows-TaskScheduler</field>
+    <field name="win.system.eventID">^129$</field>
+    <description>Scheduled Task action/process launched (Event ID 129).</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.6 Task execution to PowerShell correlation -->
+<group name="local,windows,taskscheduler,powershell,persistence,stage6,">
+
+  <rule id="100141" level="8" frequency="2" timeframe="60">
+    <if_sid>67027</if_sid>
+    <if_matched_sid>100140</if_matched_sid>
+
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\svchost\.exe$</field>
+
+    <description>Scheduled Task execution followed by PowerShell process creation.</description>
+
+    <mitre>
+      <id>T1053.005</id>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.6 Scheduled PowerShell payload correlation -->
+<group name="local,windows,taskscheduler,powershell,persistence,stage6,">
+
+  <rule id="100142" level="12" frequency="2" timeframe="60">
+    <if_sid>91802</if_sid>
+    <if_matched_sid>100141</if_matched_sid>
+
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\bSet-Content\b</field>
+
+    <description>Scheduled Task PowerShell process executed file-write payload.</description>
+
+    <mitre>
+      <id>T1053.005</id>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<!-- SOC Investigation Lab - Stage 6.7 Scheduled Task benign noise suppression -->
+<group name="local,windows,taskscheduler,tuning,stage6,">
+
+  <!-- Microsoft Edge Update -->
+  <rule id="100143" level="0">
+    <if_sid>100140</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\\\MicrosoftEdgeUpdateTaskMachineUA$</field>
+    <field name="win.eventdata.path" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft\\\\EdgeUpdate\\\\MicrosoftEdgeUpdate\.exe$</field>
+    <description>Suppress known benign Microsoft Edge scheduled-task execution.</description>
+  </rule>
+
+  <!-- Microsoft Defender maintenance tasks -->
+  <rule id="100144" level="0">
+    <if_sid>100140</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\\\Microsoft\\\\Windows\\\\Windows Defender\\\\Windows Defender (Verification|Scheduled Scan|Cleanup|Cache Maintenance)$</field>
+    <field name="win.eventdata.path" type="pcre2">(?i)^C:\\\\ProgramData\\\\Microsoft\\\\Windows Defender\\\\Platform\\\\[^\\]+\\\\MpCmdRun\.exe$</field>
+    <description>Suppress known benign Microsoft Defender scheduled-task execution.</description>
+  </rule>
+
+  <!-- Windows Update Scheduled Start -->
+  <rule id="100145" level="0">
+    <if_sid>100140</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\\\Microsoft\\\\Windows\\\\WindowsUpdate\\\\Scheduled Start$</field>
+    <field name="win.eventdata.path" type="pcre2">(?i)^C:\\\\Windows\\\\system32\\\\MusNotification\.exe$</field>
+    <description>Suppress known benign Windows Update scheduled-task execution.</description>
+  </rule>
+
+  <!-- Update Orchestrator -->
+  <rule id="100146" level="0">
+    <if_sid>100140</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\\\Microsoft\\\\Windows\\\\UpdateOrchestrator\\\\Schedule Scan Static Task$</field>
+    <field name="win.eventdata.path" type="pcre2">(?i)^%systemroot%\\\\system32\\\\usoclient\.exe$</field>
+    <description>Suppress known benign Update Orchestrator scheduled-task execution.</description>
+  </rule>
+
+  <!-- Windows Flighting OneSettings -->
+  <rule id="100147" level="0">
+    <if_sid>100140</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\\\Microsoft\\\\Windows\\\\Flighting\\\\OneSettings\\\\RefreshCache$</field>
+    <field name="win.eventdata.path" type="pcre2">(?i)^taskhostw\.exe$</field>
+    <description>Suppress known benign Windows Flighting scheduled-task execution.</description>
+  </rule>
+
+</group>

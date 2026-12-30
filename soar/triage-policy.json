@@ -1,0 +1,22 @@
+{
+  "CRITICAL": {
+    "priority": "P1",
+    "decision": "ESCALATE",
+    "action_mode": "HUMAN_APPROVAL_REQUIRED"
+  },
+  "HIGH": {
+    "priority": "P2",
+    "decision": "INVESTIGATE",
+    "action_mode": "ANALYST_REVIEW"
+  },
+  "MEDIUM": {
+    "priority": "P3",
+    "decision": "MONITOR",
+    "action_mode": "ANALYST_REVIEW"
+  },
+  "LOW": {
+    "priority": "P4",
+    "decision": "LOG",
+    "action_mode": "NO_ACTION"
+  }
+}
