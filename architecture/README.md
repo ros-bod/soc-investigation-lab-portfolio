@@ -10,34 +10,35 @@ identity security, threat intelligence, and incident response.
 
 ```mermaid
 flowchart TB
-    subgraph LAN["Physical LAN"]
-        HOST["Windows 11 Host"]
-        LAPTOP["Windows 10 Laptop"]
-        ROUTER["Home Router"]
+    R["Home Router / Gateway"]
+    L["Shared Physical LAN"]
+    R --- L
+
+    L --- H["Windows 11 Host"]
+    L --- P["Windows 10 Laptop"]
+
+    subgraph V["Oracle VirtualBox - on Windows 11 Host"]
+        K["Kali_SOC"]
+        F["pfSense"]
+        W["SOC01 Wazuh"]
+        I["intnet"]
+        C["soc-cti"]
+        D["DC01"]
+        E["Windows 10 VM"]
+        M["SOC02 MISP"]
+        N["VirtualBox NAT"]
+
+        F --- I
+        I --- D
+        I --- E
+        W --- C
+        C --- M
+        M --- N
     end
 
-    subgraph LAB["Oracle VirtualBox"]
-        FW["pfSense"]
-        KALI["Kali Linux"]
-        WAZUH["SOC01 Wazuh"]
-        INTERNAL["intnet"]
-        CTI["soc-cti"]
-        WIN10["Windows 10 VM"]
-        DC["DC01"]
-        MISP["SOC02 MISP"]
-        NAT["VirtualBox NAT"]
-
-        FW --- INTERNAL
-        INTERNAL --- WIN10
-        INTERNAL --- DC
-        WAZUH --- CTI
-        CTI --- MISP
-        MISP --- NAT
-    end
-
-    LAN ---|Bridged WAN| FW
-    LAN ---|Bridged| KALI
-    LAN ---|Bridged| WAZUH
+    L ---|Bridged| K
+    L ---|Bridged WAN| F
+    L ---|Bridged| W
 ```
 
 ## Virtual Machines
